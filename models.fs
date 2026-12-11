@@ -48,6 +48,21 @@ module Models =
             Description = "Pure distilled rosewater facial mist from Fayoum rose farms." }
           { Name = "Egyptian Spiced Arabic Coffee"
             Price = 260.00m
-            Description = "Freshly roasted medium-blend coffee with cardamom, 250g." } ]
+            Description = "Freshly roasted medium-blend coffee with cardamom, 250g." }
+          { Name = "Alexandria Papyrus Art Scroll"
+            Price = 380.00m
+            Description = "Hand-painted papyrus artwork inspired by ancient Egyptian motifs." }
+          { Name = "Luxor Alabaster Pharaoh Statue"
+            Price = 750.00m
+            Description = "Hand-carved alabaster figurine of an ancient pharaoh, 20cm tall." }
+          { Name = "Dahab Handmade Silver Ankh Necklace"
+            Price = 890.00m
+            Description = "Sterling silver ankh pendant crafted by Egyptian jewelers." }
+          { Name = "Cairo Hand-Embroidered Cushion Cover"
+            Price = 275.00m
+            Description = "Cotton cushion cover with traditional Egyptian geometric embroidery." }
+          { Name = "Delta Premium Medjool Dates Box"
+            Price = 310.00m
+            Description = "Soft, naturally sweet Medjool dates packed in a gift box, 500g." } ]
         |> List.map (fun product -> product.Name, product)
         |> Map.ofList
