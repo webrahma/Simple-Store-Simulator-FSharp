@@ -9,29 +9,31 @@ open SimpleStore.Models
 open SimpleStore.StoreLogic
 
 
-/// Premium Deep Purple (Royal Plum & Lavender) Windows Forms UI for Royal Nile — Egyptian Boutique Store.
+/// Dark royal-purple Windows Forms UI for Royal Nile — Egyptian Boutique Store.
 module UI =
 
 
     // =========================================================================
-    // Cohesive Deep Purple (Royal Plum & Lavender) Palette & Typography
+    // Dark Royal Purple Palette & Typography
     // =========================================================================
-    let private colorBg = ColorTranslator.FromHtml("#F7F4FB")
-    let private colorCard = Color.White
-    let private colorCardBorder = ColorTranslator.FromHtml("#E1D5F0")
-    let private colorCardShadow = ColorTranslator.FromHtml("#EAE2F5")
-    let private colorPrimary = ColorTranslator.FromHtml("#6A1B9A")
-    let private colorPrimaryHover = ColorTranslator.FromHtml("#4A148C")
-    let private colorHeaderStart = ColorTranslator.FromHtml("#4A148C")
-    let private colorHeaderEnd = ColorTranslator.FromHtml("#7B1FA2")
-    let private colorSecondaryBg = ColorTranslator.FromHtml("#EDE7F6")
-    let private colorSecondaryHover = ColorTranslator.FromHtml("#D1C4E9")
-    let private colorSoftRoseBg = ColorTranslator.FromHtml("#F5EEF8")
-    let private colorSoftRoseBorder = ColorTranslator.FromHtml("#CE93D8")
-    let private colorHeaderPink = ColorTranslator.FromHtml("#7E57C2")
-    let private colorAltRow = ColorTranslator.FromHtml("#FAF8FD")
-    let private colorTextDark = ColorTranslator.FromHtml("#241438")
-    let private colorTextMuted = ColorTranslator.FromHtml("#615075")
+    let private colorBg = ColorTranslator.FromHtml("#0D0914")
+    let private colorCard = ColorTranslator.FromHtml("#1B1329")
+    let private colorCardBorder = ColorTranslator.FromHtml("#3B2A5C")
+    let private colorGlow = ColorTranslator.FromHtml("#9333EA")
+    let private colorPrimary = ColorTranslator.FromHtml("#7C3AED")
+    let private colorPrimaryHover = ColorTranslator.FromHtml("#9333EA")
+    let private colorHeaderStart = ColorTranslator.FromHtml("#3B0F7A")
+    let private colorHeaderEnd = ColorTranslator.FromHtml("#1B1329")
+    let private colorSecondaryBg = ColorTranslator.FromHtml("#2F2150")
+    let private colorSecondaryHover = ColorTranslator.FromHtml("#43307A")
+    let private colorAccent = ColorTranslator.FromHtml("#C084FC")
+    let private colorAccentSoft = ColorTranslator.FromHtml("#E9D5FF")
+    let private colorAltRow = ColorTranslator.FromHtml("#241936")
+    let private colorText = ColorTranslator.FromHtml("#F8FAFC")
+    let private colorTextMuted = ColorTranslator.FromHtml("#A78BFA")
+    let private colorTextSecondary = ColorTranslator.FromHtml("#CBD5E1")
+    let private colorPrice = ColorTranslator.FromHtml("#FCD34D")
+    let private colorWarning = ColorTranslator.FromHtml("#FB923C")
 
 
     let private fontTitle = new Font("Segoe UI", 16.0f, FontStyle.Bold)
@@ -60,10 +62,12 @@ module UI =
         path
 
 
-    /// Double-buffered Panel with anti-aliased rounded corners, optional soft shadow,
+    /// Double-buffered Panel with anti-aliased rounded corners, optional purple glow,
     /// and clean redraw on resize/maximize.
-    type private BufferedRoundedPanel(radius: int, fillColor: Color, borderColor: Color, withShadow: bool) as this =
+    type private BufferedRoundedPanel(radius: int, fillColor: Color, borderColor: Color, withGlow: bool) as this =
         inherit Panel()
+
+        let mutable border = borderColor
 
 
         do
@@ -80,6 +84,13 @@ module UI =
             this.BackColor <- colorBg
 
 
+        /// Changes the outline color, used to highlight focus.
+        member _.BorderColor
+            with set (value: Color) =
+                border <- value
+                this.Invalidate()
+
+
         override _.OnResize(e: EventArgs) =
             base.OnResize(e)
             this.Invalidate()
@@ -87,27 +98,27 @@ module UI =
 
         override _.OnPaint(e: PaintEventArgs) =
             e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
-            let shadowOffset = if withShadow then 3 else 0
-            let cardW = max 10 (this.Width - 1 - shadowOffset)
-            let cardH = max 10 (this.Height - 1 - shadowOffset)
-
-
-            if withShadow then
-                let shadowRect = Rectangle(shadowOffset, shadowOffset, cardW, cardH)
-                use shadowPath = createRoundedRectPath shadowRect radius
-                use shadowBrush = new SolidBrush(colorCardShadow)
-                e.Graphics.FillPath(shadowBrush, shadowPath)
-
-
-            let cardRect = Rectangle(0, 0, cardW, cardH)
+            let inset = if withGlow then 3 else 0
+            let cardW = max 10 (this.Width - 1 - 2 * inset)
+            let cardH = max 10 (this.Height - 1 - 2 * inset)
+            let cardRect = Rectangle(inset, inset, cardW, cardH)
             use cardPath = createRoundedRectPath cardRect radius
+
+
+            if withGlow then
+                // Stacked translucent strokes fade outwards like a soft glow.
+                for width, alpha in [ 7.0f, 22; 4.0f, 45 ] do
+                    use glowPen = new Pen(Color.FromArgb(alpha, colorGlow), width)
+                    e.Graphics.DrawPath(glowPen, cardPath)
+
+
             use fillBrush = new SolidBrush(fillColor)
-            use borderPen = new Pen(borderColor, 1.0f)
+            use borderPen = new Pen(border, 1.0f)
             e.Graphics.FillPath(fillBrush, cardPath)
             e.Graphics.DrawPath(borderPen, cardPath)
 
 
-    /// Double-buffered Panel with a smooth horizontal Rose-to-Magenta gradient.
+    /// Double-buffered Panel with a smooth horizontal purple gradient and accent underline.
     type private BufferedGradientPanel(startColor: Color, endColor: Color) as this =
         inherit Panel()
 
@@ -140,6 +151,8 @@ module UI =
 
 
                 e.Graphics.FillRectangle(brush, rect)
+                use accentPen = new Pen(colorPrimary, 2.0f)
+                e.Graphics.DrawLine(accentPen, 0, this.Height - 1, this.Width, this.Height - 1)
 
 
     /// Applies rounded corners to a control and updates Region on resize.
@@ -183,21 +196,22 @@ module UI =
         applyRoundedCorners btn 12
 
 
-        match borderColorOpt with
-        | Some borderClr ->
-            btn.Paint.Add(fun e ->
-                e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
-                let rect = Rectangle(0, 0, btn.Width - 1, btn.Height - 1)
-                use path = createRoundedRectPath rect 12
-                use pen = new Pen(borderClr, 1.2f)
-                e.Graphics.DrawPath(pen, path))
-        | None -> ()
+        btn.Paint.Add(fun e ->
+            let outline =
+                if btn.Focused then colorAccentSoft
+                else defaultArg borderColorOpt btn.BackColor
+
+
+            e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
+            use path = createRoundedRectPath (Rectangle(0, 0, btn.Width - 1, btn.Height - 1)) 12
+            use pen = new Pen(outline, 2.0f)
+            e.Graphics.DrawPath(pen, path))
 
 
         btn
 
 
-    /// Applies cohesive Rose & Blush styling to a DataGridView.
+    /// Applies the dark purple styling to a DataGridView.
     let private styleDataGridView (grid: DataGridView) =
         grid.BackgroundColor <- colorCard
         grid.BorderStyle <- BorderStyle.None
@@ -219,25 +233,34 @@ module UI =
         grid.ColumnHeadersHeight <- 42
 
 
-        grid.ColumnHeadersDefaultCellStyle.BackColor <- colorHeaderPink
-        grid.ColumnHeadersDefaultCellStyle.ForeColor <- Color.White
+        grid.ColumnHeadersDefaultCellStyle.BackColor <- colorSecondaryBg
+        grid.ColumnHeadersDefaultCellStyle.ForeColor <- colorAccentSoft
         grid.ColumnHeadersDefaultCellStyle.Font <- fontBodyBold
+        grid.ColumnHeadersDefaultCellStyle.WrapMode <- DataGridViewTriState.False
         grid.ColumnHeadersDefaultCellStyle.Padding <- Padding(12, 0, 12, 0)
-        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor <- colorHeaderPink
+        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor <- colorSecondaryBg
 
 
         grid.DefaultCellStyle.BackColor <- colorCard
-        grid.DefaultCellStyle.ForeColor <- colorTextDark
+        grid.DefaultCellStyle.ForeColor <- colorText
         grid.DefaultCellStyle.Font <- fontBody
-        grid.DefaultCellStyle.SelectionBackColor <- colorSecondaryBg
-        grid.DefaultCellStyle.SelectionForeColor <- colorTextDark
+        grid.DefaultCellStyle.SelectionBackColor <- colorSecondaryHover
+        grid.DefaultCellStyle.SelectionForeColor <- colorText
         grid.DefaultCellStyle.Padding <- Padding(12, 8, 12, 8)
 
 
+        // No ForeColor here: it would override the per-column price color.
         grid.AlternatingRowsDefaultCellStyle.BackColor <- colorAltRow
-        grid.AlternatingRowsDefaultCellStyle.ForeColor <- colorTextDark
-        grid.AlternatingRowsDefaultCellStyle.SelectionBackColor <- colorSecondaryBg
-        grid.AlternatingRowsDefaultCellStyle.SelectionForeColor <- colorTextDark
+
+
+        // Row hover highlight; Color.Empty restores the inherited style.
+        let paintRow (index: int) (color: Color) =
+            if index >= 0 && index < grid.Rows.Count then
+                grid.Rows.[index].DefaultCellStyle.BackColor <- color
+
+
+        grid.CellMouseEnter.Add(fun e -> paintRow e.RowIndex colorSecondaryBg)
+        grid.CellMouseLeave.Add(fun e -> paintRow e.RowIndex Color.Empty)
 
 
         grid.RowTemplate.Height <- 42
@@ -246,6 +269,83 @@ module UI =
     // =========================================================================
     // Custom Modal Dialogs (View Cart & Checkout Receipt)
     // =========================================================================
+
+
+    /// Builds the read-only line-item table shared by the cart and receipt dialogs.
+    let private createSummaryGrid (summary: CartLineItem list) : DataGridView =
+        let grid = new DataGridView(Dock = DockStyle.Fill)
+        styleDataGridView grid
+
+
+        let colName =
+            new DataGridViewTextBoxColumn(HeaderText = "Product", FillWeight = 44.0f)
+
+
+        let colQty = new DataGridViewTextBoxColumn(HeaderText = "Qty", FillWeight = 12.0f)
+
+
+        let colUnit =
+            new DataGridViewTextBoxColumn(HeaderText = "Unit Price", FillWeight = 22.0f)
+
+
+        let colSub =
+            new DataGridViewTextBoxColumn(HeaderText = "Subtotal", FillWeight = 22.0f)
+
+
+        colQty.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleCenter
+        colUnit.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleRight
+        colSub.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleRight
+        colSub.DefaultCellStyle.ForeColor <- colorPrice
+        colSub.DefaultCellStyle.Font <- fontBodyBold
+
+
+        grid.Columns.AddRange([| colName :> DataGridViewColumn; colQty; colUnit; colSub |])
+
+
+        summary
+        |> List.iter (fun item ->
+            grid.Rows.Add(item.Product.Name, item.Quantity, formatEgp item.Product.Price, formatEgp item.Subtotal)
+            |> ignore)
+
+
+        grid
+
+
+    /// Themed replacement for MessageBox used by user notifications.
+    let private showNotice (owner: Form) (title: string) (message: string) =
+        use dialog = new Form()
+        dialog.Text <- title
+        dialog.ClientSize <- Size(440, 180)
+        dialog.StartPosition <- FormStartPosition.CenterParent
+        dialog.FormBorderStyle <- FormBorderStyle.FixedDialog
+        dialog.MaximizeBox <- false
+        dialog.MinimizeBox <- false
+        dialog.BackColor <- colorBg
+        dialog.Font <- fontBody
+        dialog.Padding <- Padding(20, 16, 20, 16)
+
+
+        let heading =
+            new Label(Text = "\u26A0  " + title, Font = fontSection, ForeColor = colorWarning, Dock = DockStyle.Top, Height = 34)
+
+
+        let text = new Label(Text = message, ForeColor = colorText, Dock = DockStyle.Fill)
+
+
+        let okBtn =
+            createStyledButton "OK" colorPrimary colorPrimaryHover colorText None 40
+
+
+        okBtn.Dock <- DockStyle.Bottom
+        okBtn.Click.Add(fun _ -> dialog.Close())
+        dialog.AcceptButton <- okBtn
+        dialog.CancelButton <- okBtn
+
+
+        dialog.Controls.Add(text)
+        dialog.Controls.Add(heading)
+        dialog.Controls.Add(okBtn)
+        dialog.ShowDialog(owner) |> ignore
 
 
     /// Displays a styled modal dialog summarizing grouped cart items and total in EGP.
@@ -306,42 +406,7 @@ module UI =
 
             summaryCard.Controls.Add(emptyLbl)
         else
-            let grid = new DataGridView(Dock = DockStyle.Fill)
-            styleDataGridView grid
-
-
-            let colName =
-                new DataGridViewTextBoxColumn(HeaderText = "Product", FillWeight = 44.0f)
-
-
-            let colQty = new DataGridViewTextBoxColumn(HeaderText = "Qty", FillWeight = 12.0f)
-
-
-            let colUnit =
-                new DataGridViewTextBoxColumn(HeaderText = "Unit Price", FillWeight = 22.0f)
-
-
-            let colSub =
-                new DataGridViewTextBoxColumn(HeaderText = "Subtotal", FillWeight = 22.0f)
-
-
-            colQty.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleCenter
-            colUnit.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleRight
-            colSub.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleRight
-            colSub.DefaultCellStyle.ForeColor <- colorHeaderStart
-            colSub.DefaultCellStyle.Font <- fontBodyBold
-
-
-            grid.Columns.AddRange([| colName :> DataGridViewColumn; colQty; colUnit; colSub |])
-
-
-            summary
-            |> List.iter (fun item ->
-                grid.Rows.Add(item.Product.Name, item.Quantity, formatEgp item.Product.Price, formatEgp item.Subtotal)
-                |> ignore)
-
-
-            summaryCard.Controls.Add(grid)
+            summaryCard.Controls.Add(createSummaryGrid summary)
 
 
         body.Controls.Add(summaryCard)
@@ -355,7 +420,7 @@ module UI =
             new Label(
                 Text = sprintf "Total (%d items):  %s" (cartItemCount cart) (formatEgp total),
                 Font = fontTotal,
-                ForeColor = colorHeaderStart,
+                ForeColor = colorAccentSoft,
                 Dock = DockStyle.Left,
                 AutoSize = true,
                 TextAlign = ContentAlignment.MiddleLeft
@@ -387,7 +452,7 @@ module UI =
         let mutable completed = false
         use dialog = new Form()
         dialog.Text <- "Royal Nile — Order Receipt"
-        dialog.Size <- Size(560, 540)
+        dialog.Size <- Size(620, 560)
         dialog.StartPosition <- FormStartPosition.CenterParent
         dialog.FormBorderStyle <- FormBorderStyle.FixedDialog
         dialog.MaximizeBox <- false
@@ -405,6 +470,7 @@ module UI =
         let title =
             new Label(
                 Text = "Order Receipt & Checkout",
+                UseMnemonic = false,
                 Font = fontSection,
                 ForeColor = Color.White,
                 BackColor = Color.Transparent,
@@ -417,7 +483,7 @@ module UI =
             new Label(
                 Text = sprintf "Royal Nile Egyptian Boutique  •  %s" (DateTime.Now.ToString("MMM dd, yyyy  h:mm tt")),
                 Font = fontSmall,
-                ForeColor = colorSecondaryBg,
+                ForeColor = colorTextSecondary,
                 BackColor = Color.Transparent,
                 Dock = DockStyle.Bottom,
                 Height = 20
@@ -437,20 +503,7 @@ module UI =
         let total = calculateTotal catalog cart
 
 
-        let receiptList = new ListBox()
-        receiptList.Dock <- DockStyle.Fill
-        receiptList.BorderStyle <- BorderStyle.None
-        receiptList.BackColor <- colorCard
-        receiptList.ForeColor <- colorTextDark
-        receiptList.Font <- fontBody
-        receiptList.ItemHeight <- 32
-        receiptList.SelectionMode <- SelectionMode.None
-
-
-        summary
-        |> List.iter (fun item ->
-            receiptList.Items.Add(sprintf "%dx  %-32s  %s" item.Quantity item.Product.Name (formatEgp item.Subtotal))
-            |> ignore)
+        let receiptList = createSummaryGrid summary
 
 
         let thankYouLbl =
@@ -479,10 +532,10 @@ module UI =
             new Label(
                 Text = "Total Amount Due",
                 Font = fontBodyBold,
-                ForeColor = colorTextDark,
+                ForeColor = colorText,
                 BackColor = Color.Transparent,
                 Dock = DockStyle.Left,
-                AutoSize = true,
+                Width = 220,
                 TextAlign = ContentAlignment.MiddleLeft
             )
 
@@ -491,10 +544,10 @@ module UI =
             new Label(
                 Text = formatEgp total,
                 Font = fontTotal,
-                ForeColor = colorHeaderStart,
+                ForeColor = colorAccentSoft,
                 BackColor = Color.Transparent,
                 Dock = DockStyle.Right,
-                AutoSize = true,
+                Width = 220,
                 TextAlign = ContentAlignment.MiddleRight
             )
 
@@ -520,7 +573,7 @@ module UI =
 
 
         let keepBtn =
-            createStyledButton "Keep Shopping" colorSecondaryBg colorSecondaryHover colorPrimaryHover None 42
+            createStyledButton "Keep Shopping" colorSecondaryBg colorSecondaryHover colorAccentSoft None 42
 
 
         keepBtn.Width <- 156
@@ -557,7 +610,7 @@ module UI =
     // =========================================================================
 
 
-    /// Builds and returns the main Nile Blush Egyptian Boutique Store Form.
+    /// Builds and returns the main Royal Nile Egyptian Boutique Store Form.
     let createMainForm () : Form =
         let catalog = initialCatalog
 
@@ -604,8 +657,9 @@ module UI =
         let storeSubtitle =
             new Label(
                 Text = "Authentic Egyptian Craft & Essentials  •  F# Functional Store",
+                UseMnemonic = false,
                 Font = fontSmall,
-                ForeColor = colorSecondaryBg,
+                ForeColor = colorTextSecondary,
                 BackColor = Color.Transparent,
                 Dock = DockStyle.Bottom,
                 Height = 22,
@@ -622,7 +676,7 @@ module UI =
                 Dock = DockStyle.Right,
                 Width = 190,
                 Padding = Padding(0, 10, 0, 10),
-                BackColor = Color.Transparent
+                BackColor = colorHeaderEnd
             )
 
 
@@ -630,8 +684,8 @@ module UI =
             new Label(
                 Text = "\U0001F6CD  Cart: 0 items",
                 Font = fontBodyBold,
-                BackColor = Color.White,
-                ForeColor = colorHeaderStart,
+                BackColor = colorSecondaryBg,
+                ForeColor = colorAccentSoft,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter
             )
@@ -676,7 +730,7 @@ module UI =
             new Label(
                 Text = "Egyptian Product Catalog",
                 Font = fontSection,
-                ForeColor = colorTextDark,
+                ForeColor = colorText,
                 BackColor = colorCard,
                 Dock = DockStyle.Left,
                 AutoSize = true,
@@ -718,10 +772,12 @@ module UI =
         searchTextBox.Dock <- DockStyle.Fill
         searchTextBox.BorderStyle <- BorderStyle.None
         searchTextBox.BackColor <- colorAltRow
-        searchTextBox.ForeColor <- colorTextDark
+        searchTextBox.ForeColor <- colorText
         searchTextBox.Font <- fontBody
         searchTextBox.PlaceholderText <- "Search Egyptian products..."
         searchBoxPanel.Controls.Add(searchTextBox)
+        searchTextBox.GotFocus.Add(fun _ -> searchBoxPanel.BorderColor <- colorAccent)
+        searchTextBox.LostFocus.Add(fun _ -> searchBoxPanel.BorderColor <- colorCardBorder)
         searchWrapper.Controls.Add(searchBoxPanel)
 
 
@@ -731,19 +787,19 @@ module UI =
 
 
         let colProdName =
-            new DataGridViewTextBoxColumn(HeaderText = "Product", FillWeight = 34.0f)
+            new DataGridViewTextBoxColumn(HeaderText = "Product", FillWeight = 46.0f)
 
 
         let colProdPrice =
-            new DataGridViewTextBoxColumn(HeaderText = "Price (EGP)", FillWeight = 20.0f)
+            new DataGridViewTextBoxColumn(HeaderText = "Price", FillWeight = 24.0f)
 
 
         let colProdDesc =
-            new DataGridViewTextBoxColumn(HeaderText = "Description", FillWeight = 46.0f)
+            new DataGridViewTextBoxColumn(HeaderText = "Description", FillWeight = 30.0f)
 
 
         colProdPrice.DefaultCellStyle.Alignment <- DataGridViewContentAlignment.MiddleRight
-        colProdPrice.DefaultCellStyle.ForeColor <- colorHeaderStart
+        colProdPrice.DefaultCellStyle.ForeColor <- colorPrice
         colProdPrice.DefaultCellStyle.Font <- fontBodyBold
         catalogGrid.Columns.AddRange([| colProdName :> DataGridViewColumn; colProdPrice; colProdDesc |])
 
@@ -764,7 +820,7 @@ module UI =
             new Label(
                 Text = "Select a product to preview details",
                 Font = fontBodyBold,
-                ForeColor = colorTextDark,
+                ForeColor = colorText,
                 BackColor = colorAltRow,
                 Dock = DockStyle.Top,
                 Height = 24,
@@ -824,7 +880,7 @@ module UI =
             new Label(
                 Text = "Shopping Cart",
                 Font = fontSection,
-                ForeColor = colorTextDark,
+                ForeColor = colorText,
                 BackColor = colorCard,
                 Dock = DockStyle.Left,
                 AutoSize = true,
@@ -868,12 +924,25 @@ module UI =
         cartListBox.Dock <- DockStyle.Fill
         cartListBox.BorderStyle <- BorderStyle.None
         cartListBox.BackColor <- colorCard
-        cartListBox.ForeColor <- colorTextDark
+        cartListBox.ForeColor <- colorText
         cartListBox.Font <- fontBody
         cartListBox.DrawMode <- DrawMode.OwnerDrawFixed
         cartListBox.ItemHeight <- 48
         cartListBox.IntegralHeight <- false
         cartListBox.Visible <- false
+
+
+        let mutable hoverIndex = -1
+
+
+        let setHover (index: int) =
+            if index <> hoverIndex then
+                hoverIndex <- index
+                cartListBox.Invalidate()
+
+
+        cartListBox.MouseMove.Add(fun e -> setHover (cartListBox.IndexFromPoint(e.Location)))
+        cartListBox.MouseLeave.Add(fun _ -> setHover -1)
 
 
         cartListBox.DrawItem.Add(fun e ->
@@ -896,8 +965,13 @@ module UI =
                     )
 
 
-                let fillClr = if isSelected then colorSecondaryBg else colorAltRow
-                let borderClr = if isSelected then colorSoftRoseBorder else colorCardBorder
+                let fillClr =
+                    if isSelected then colorSecondaryHover
+                    elif e.Index = hoverIndex then colorSecondaryBg
+                    else colorAltRow
+
+
+                let borderClr = if isSelected then colorAccent else colorCardBorder
 
 
                 use path = createRoundedRectPath cardRect 10
@@ -925,7 +999,7 @@ module UI =
                     itemName,
                     fontBody,
                     nameRect,
-                    colorTextDark,
+                    colorText,
                     TextFormatFlags.Left
                     ||| TextFormatFlags.VerticalCenter
                     ||| TextFormatFlags.EndEllipsis
@@ -937,7 +1011,7 @@ module UI =
                     priceText,
                     fontBodyBold,
                     priceRect,
-                    colorHeaderStart,
+                    colorPrice,
                     TextFormatFlags.Right ||| TextFormatFlags.VerticalCenter
                 ))
 
@@ -968,11 +1042,11 @@ module UI =
             new Label(
                 Text = "Total Amount",
                 Font = fontBodyBold,
-                ForeColor = colorTextDark,
+                ForeColor = colorText,
                 BackColor = Color.Transparent,
                 Dock = DockStyle.Left,
                 Height = 54,
-                AutoSize = true,
+                Width = 160,
                 TextAlign = ContentAlignment.MiddleLeft
             )
 
@@ -981,11 +1055,11 @@ module UI =
             new Label(
                 Text = "EGP 0.00",
                 Font = fontTotal,
-                ForeColor = colorHeaderStart,
+                ForeColor = colorAccentSoft,
                 BackColor = Color.Transparent,
                 Dock = DockStyle.Right,
                 Height = 54,
-                AutoSize = true,
+                Width = 220,
                 TextAlign = ContentAlignment.MiddleRight
             )
 
@@ -1011,7 +1085,7 @@ module UI =
 
 
         let viewCartBtn =
-            createStyledButton "View Cart" colorSecondaryBg colorSecondaryHover colorPrimaryHover None 42
+            createStyledButton "View Cart" colorSecondaryBg colorSecondaryHover colorAccentSoft None 42
 
 
         viewCartBtn.Dock <- DockStyle.Fill
@@ -1020,10 +1094,10 @@ module UI =
         let removeBtn =
             createStyledButton
                 "Remove Selected"
-                colorSoftRoseBg
+                colorCard
                 colorSecondaryHover
-                colorHeaderStart
-                (Some colorSoftRoseBorder)
+                colorAccentSoft
+                (Some colorAccent)
                 42
 
 
@@ -1159,14 +1233,7 @@ module UI =
                 currentCart <- removeOneFromCart selectedName currentCart
                 refreshCartUI ()
             else
-                MessageBox.Show(
-                    form,
-                    "Please select an item in the shopping cart to remove.",
-                    "No Item Selected",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                )
-                |> ignore)
+                showNotice form "No Item Selected" "Please select an item in the shopping cart to remove.")
 
 
         viewCartBtn.Click.Add(fun _ -> showViewCartDialog form catalog currentCart)
@@ -1174,14 +1241,7 @@ module UI =
 
         checkoutBtn.Click.Add(fun _ ->
             if List.isEmpty currentCart then
-                MessageBox.Show(
-                    form,
-                    "Your cart is empty. Add an Egyptian product from the catalog before checking out!",
-                    "Empty Cart",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                )
-                |> ignore
+                showNotice form "Empty Cart" "Your cart is empty. Add an Egyptian product from the catalog before checking out!"
             else
                 let completed = showCheckoutDialog form catalog currentCart
 
